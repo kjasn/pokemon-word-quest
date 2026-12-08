@@ -1,33 +1,36 @@
 .keyboard {
-    /* 移除 section 选择器 */
-    display: none;
+    display: grid;
+    gap: 0.35rem;
+    width: min(100%, 29rem);
+    margin: 1.05rem auto 0;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--encounter-line, var(--route-line));
+    touch-action: manipulation;
 }
 
 .keyboardRow {
     display: flex;
-    gap: 0.35rem;
     justify-content: center;
+    gap: clamp(0.15rem, 0.7vw, 0.35rem);
 }
 
 .keyboardKey {
-    height: 3.5rem;
-    min-width: 2.5rem;
-    padding: 0 0.5rem;
-    font-size: 1.2rem;
-    font-weight: 600;
-    border: none;
-    border-radius: 6px;
-    background-color: var(--keyboard-bg);
-    color: var(--keyboard-text);
+    flex: 0 1 2.9rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--encounter-line, var(--route-line));
+    border-radius: var(--radius-sm);
+    background: var(--encounter-key, var(--route-tile));
+    color: var(--encounter-ink, var(--text-primary));
+    font: 650 1rem/1 ui-monospace, monospace;
     cursor: pointer;
-    transition: all 0.2s ease;
-    text-transform: uppercase;
 }
 
-.keyboardKey:hover {
-    background-color: #cbd5e1;
+.keyboardKey[data-state="available"]:hover { background: var(--encounter-key-hover, var(--route-paper)); }
+.keyboardKey[aria-disabled="true"] {
+    background: var(--encounter-paper, var(--route-paper));
+    color: var(--encounter-muted, var(--route-muted));
+    cursor: default;
 }
-
-.keyboardKey:active {
-    transform: scale(0.95);
-}
+.keyboardKey[data-state="wrong"] { text-decoration: line-through 2px; }

@@ -7,6 +7,12 @@
 @import "./themes/light.css";
 @import "./themes/dark.css";
 
-/* Utils */
-@import "./utils/animations.css";
-@import "./utils/media.css";
+/* Keyboard focus across the lobby and expedition. */
+:focus-visible {
+    outline: 2px solid var(--route-accent);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #root { transition: none; }
+}

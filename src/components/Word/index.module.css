@@ -1,56 +1,116 @@
-.word {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    margin: 2rem auto;
-    max-width: 800px;
-    width: 100%;
+.word { min-width: 0; }
+
+.clue, .outcome {
+    min-height: 1.6rem;
+    margin: 0 auto;
+    line-height: 1.4;
+    font-size: clamp(1rem, 3.5vw, 1.28rem);
+    font-weight: 650;
+    overflow-wrap: anywhere;
 }
 
-.wordContainer {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+.clue { max-width: 30em; }
+.partOfSpeech {
+    display: inline-block;
+    margin-inline-end: 0.35em;
+    padding: 0.1em 0.43em;
+    border-radius: var(--radius-sm);
+    background: var(--encounter-slot, var(--route-tile));
+    color: var(--encounter-accent, var(--route-accent));
+    font-size: 0.72em;
+    font-weight: 700;
+    vertical-align: 0.1em;
 }
+.outcome { color: var(--encounter-accent, var(--route-accent)); }
 
+.spelling { margin-top: 0.75rem; }
 .letters {
     display: flex;
-    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: clamp(0.24rem, 1.2vw, 0.55rem);
 }
 
 .letter {
-    width: 52px;
-    height: 52px;
+    display: grid;
+    place-items: center;
+    width: clamp(1.5rem, 6vw, 3.05rem);
+    height: clamp(2.65rem, 8vw, 3.75rem);
+    background: var(--encounter-slot, var(--route-tile));
+    border-bottom: 2px solid var(--encounter-muted, var(--route-muted));
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    font: 750 clamp(1.55rem, 6vw, 2.65rem)/1 ui-monospace, monospace;
+    text-transform: uppercase;
+}
+
+.letter[data-revealed] { border-color: var(--encounter-accent, var(--route-accent)); }
+.letter[data-current] { outline: 2px solid var(--encounter-accent, var(--route-accent)); outline-offset: -2px; }
+
+.answer {
+    display: grid;
+    place-items: center;
+    min-height: clamp(2.65rem, 8vw, 3.75rem);
+    margin: 0;
+    font: 750 clamp(1.75rem, 7vw, 3.2rem)/1.15 ui-monospace, monospace;
+    overflow-wrap: anywhere;
+}
+
+.phones, .actions {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     justify-content: center;
-    font-size: 3rem;
-    font-family: "Fira Code", monospace;
-    color: var(--text-primary);
-    border-bottom: 2px solid var(--text-primary);
-    min-width: 1.5rem;
-    text-align: center;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
 }
 
-.pronounceIcon {
-    opacity: 0.7;
-    background: none;
-    border: none;
+.phones { margin-top: 0.45rem; color: var(--encounter-muted, var(--route-muted)); font-size: 0.86rem; }
+.definitions { margin-top: 0.6rem; }
+.definitions p { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.definitions .resultCue:not(:last-child) { margin-bottom: 0.25rem; }
+.example {
+    max-inline-size: 32rem;
+    margin: 0.85rem auto 0;
+    padding: 0.55rem 0.75rem;
+    border-inline-start: 2px solid var(--encounter-muted, var(--route-muted));
+    background: var(--encounter-slot, var(--route-tile));
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+.example p { margin: 0; }
+.example .exampleLabel { color: var(--encounter-muted, var(--route-muted)); font-size: 0.81rem; }
+.example .exampleText { margin-top: 0.18rem; font-weight: 500; }
+.actions { margin-top: 0.95rem; }
+
+.pronounce {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--encounter-line, var(--route-line));
+    border-radius: var(--radius-sm);
+    color: inherit;
+    background: transparent;
     cursor: pointer;
-    width: 25px;
-    height: 25px;
-    transition: all 0.3s ease;
-}
-.pronounceIcon::hover {
-    transform: scale(1.1);
-}
-.pronounceIcon::active {
-    transform: scale(0.95);
+    font: 650 0.87rem/1.2 system-ui, sans-serif;
 }
 
-.translation {
-    font-size: 1.2rem;
-    color: var(--text-secondary);
-    opacity: 0.8;
+.pronounce:hover { background: var(--encounter-key, var(--route-tile)); }
+.speaker {
+    width: 1.05rem;
+    height: 1.05rem;
+    background: currentColor;
+    mask: url("../../assets/pronounce.svg") center / contain no-repeat;
+}
+
+.keyHint {
+    padding: 0.1rem 0.24rem;
+    border: 1px solid var(--encounter-line, var(--route-line));
+    border-radius: 0.22rem;
+    color: var(--encounter-muted, var(--route-muted));
+    font: 500 0.7rem/1.1 system-ui, sans-serif;
+}
+
+@media (pointer: coarse) {
+    .keyHint { display: none; }
 }

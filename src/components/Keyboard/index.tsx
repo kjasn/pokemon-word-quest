@@ -1,41 +1,31 @@
-import KeyboardKey from "./Key";
+import { getKeyState, type Expedition } from "../../game/expedition";
 import styles from "./index.module.css";
-import { useEffect } from "react";
 
-const KEYBOARD_KEYS = [
-    ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
-    ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
-    ["Z", "X", "C", "V", "B", "N", "M"],
-];
+const ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
 
-interface KeyboardProps {
-    onClick: (letter: string) => void;
-    leftAttempts: number;
-}
-
-export default function Keyboard(props: KeyboardProps) {
-    // 监听键盘输入
-    useEffect(() => {
-        const handleKeyPress = (event: KeyboardEvent) => {
-            const key = event.key.toLowerCase();
-            if (key.length === 1 && key.match(/[A-Za-z]/) && props.leftAttempts > 0) {
-                props.onClick(key);
-            }
-        };
-
-        window.addEventListener("keypress", handleKeyPress);
-        return () => window.removeEventListener("keypress", handleKeyPress);
-    }, [props]);
-
+export default function Keyboard({ game, onClick }: { game: Expedition; onClick: (letter: string) => void }) {
     return (
-        <section className={styles.keyboard}>
-            {KEYBOARD_KEYS.map((row, rowIndex) => (
-                <div key={rowIndex} className={styles.keyboardRow}>
-                    {row.map((k) => (
-                        <KeyboardKey key={k} letter={k} onClick={() => props.onClick(k)} />
-                    ))}
+        <div className={styles.keyboard} role="group" aria-label="屏幕键盘">
+            {ROWS.map((row) => (
+                <div key={row} className={styles.keyboardRow}>
+                    {Array.from(row, (letter) => {
+                        const state = getKeyState(game, letter);
+                        return (
+                            <button
+                                type="button"
+                                key={letter}
+                                className={styles.keyboardKey}
+                                data-state={state}
+                                aria-disabled={state !== "available"}
+                                aria-label={state === "available" ? letter : `${letter}，${state === "used" ? "已揭完" : "猜错"}`}
+                                onClick={state === "available" ? () => onClick(letter) : undefined}
+                            >
+                                {letter}
+                            </button>
+                        );
+                    })}
                 </div>
             ))}
-        </section>
+        </div>
     );
 }
