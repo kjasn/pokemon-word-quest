@@ -1,9 +1,7 @@
 .arena {
-    --field-sky: #ccded3;
-    --field-distant: #b4c8a1;
-    --field-near: #d5d6a6;
-    --field-patch: #64825030;
-    --field-grain: #f2ead23d;
+    --field-base: #c9dece;
+    --field-scrim: #f8fbef;
+    --field-edge: #e4ead34d;
     --battle-paper: #fafbf0;
     --battle-line: #78896d;
     --hp-track: #d8dfcb;
@@ -25,19 +23,13 @@
     overflow: clip;
     border: 1px solid var(--battle-line);
     border-radius: 0.72rem;
-    background:
-        radial-gradient(ellipse at 9% 34%, var(--field-patch) 0 14%, transparent 14.4%),
-        radial-gradient(ellipse at 95% 72%, var(--field-patch) 0 16%, transparent 16.4%),
-        radial-gradient(ellipse at 38% 106%, var(--field-grain) 0 28%, transparent 28.4%),
-        linear-gradient(to bottom, var(--field-sky) 0 18%, var(--field-distant) 18% 39%, var(--field-near) 78%);
+    background: var(--field-base);
 }
 
 :global([data-theme="dark"]) .arena {
-    --field-sky: #263d40;
-    --field-distant: #344e43;
-    --field-near: #465544;
-    --field-patch: #87ae7e22;
-    --field-grain: #b8b88126;
+    --field-base: #293d38;
+    --field-scrim: #22332d;
+    --field-edge: #1024234d;
     --battle-paper: #273a33;
     --battle-line: #829582;
     --hp-track: #3a5145;
@@ -53,6 +45,28 @@
     display: grid;
     min-width: 0;
     padding: 0.45rem var(--arena-inset) 0.78rem;
+}
+
+.field, .field::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.field {
+    z-index: -1;
+    background-position: center;
+    background-size: cover;
+}
+
+.field::after {
+    content: "";
+    background: radial-gradient(ellipse at 70% 40%, var(--field-scrim) 0%, color-mix(in srgb, var(--field-scrim) 91%, transparent) 38%, var(--field-edge) 100%);
+}
+
+:global([data-theme="dark"]) .field {
+    background-color: #536c64;
+    background-blend-mode: multiply;
 }
 
 .enemyStatus, .playerStatus {
@@ -163,11 +177,6 @@
     object-fit: contain;
 }
 .enemySprite img[data-pixelated] { image-rendering: pixelated; }
-
-.enemyFallback {
-    color: var(--encounter-ink);
-    font: 800 clamp(2.1rem, 9vw, 3.4rem)/1 ui-monospace, monospace;
-}
 
 .lowerDeck {
     position: relative;

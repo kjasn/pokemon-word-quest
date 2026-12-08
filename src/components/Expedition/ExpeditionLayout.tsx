@@ -4,8 +4,11 @@ import Chips from "../Chips";
 import Keyboard from "../Keyboard";
 import WordCard, { WordActions } from "../Word";
 import type { ExpeditionScreenProps } from ".";
+import { rollBattleMedia } from "./battleMedia";
 import ClassicBattle from "./ClassicBattle";
 import styles from "./ExpeditionLayout.module.css";
+import { BATTLE_PRONUNCIATION_DELAY_MS, useBattleIntro } from "./useBattleIntro";
+import { useWordSpeech } from "./useWordSpeech";
 
 const VIEW_KEY = "pokemon-word-quest:expedition-view";
 const VIEWS = ["Simple", "Classic"] as const;
@@ -19,11 +22,6 @@ function readView(): View {
     }
 }
 
-interface ExpeditionLayoutProps extends ExpeditionScreenProps {
-    onPronounce: () => void;
-    speechError: string | null;
-}
-
 export default function ExpeditionLayout({
     game,
     dictionary,
@@ -32,13 +30,23 @@ export default function ExpeditionLayout({
     onExit,
     autoPronounce,
     onAutoPronounceChange,
-    onPronounce,
-    speechError,
-}: ExpeditionLayoutProps) {
+}: ExpeditionScreenProps) {
     const [view, setView] = useState(readView);
     const classic = view === "Classic";
-    const { phase, cleared, remaining, team, lastMiss } = game;
+    const { phase, cleared, remaining, team, lastMiss, round } = game;
     const playing = phase === "playing";
+    const word = round.word.name;
+    const [media, setMedia] = useState(() => rollBattleMedia(word));
+    if (media.word !== word) setMedia(rollBattleMedia(word, media));
+
+    const { audio, musicEnabled, changeMusicEnabled, stopMusic, playIntro, musicBlocked } =
+        useBattleIntro(word, classic && playing);
+    const { pronounce, speechError } = useWordSpeech(
+        word,
+        autoPronounce,
+        classic && playing && musicEnabled ? BATTLE_PRONUNCIATION_DELAY_MS : 0,
+        stopMusic,
+    );
     const atCenter = isAtCenter(game);
     const roundNumber = cleared + (playing || phase === "lost" ? 1 : 0);
     const title = useRef<HTMLHeadingElement>(null);
@@ -61,7 +69,7 @@ export default function ExpeditionLayout({
     }
 
     const actions = (
-        <WordActions onPronounce={onPronounce} compact={classic}>
+        <WordActions onPronounce={pronounce} compact={classic}>
             {playing && (
                 <button
                     type="button"
@@ -145,8 +153,16 @@ export default function ExpeditionLayout({
                 </div>
 
                 <div className={styles.encounter}>
+                    {classic && (
+                        <audio
+                            key={word}
+                            ref={audio}
+                            src={media.track}
+                            preload={playing && musicEnabled ? "auto" : "none"}
+                        />
+                    )}
                     {classic ? (
-                        <ClassicBattle game={game} actions={actions}>
+                        <ClassicBattle game={game} backdrop={media.backdrop} actions={actions}>
                             {wordCard}
                         </ClassicBattle>
                     ) : (
@@ -208,6 +224,21 @@ export default function ExpeditionLayout({
                             />
                             每关自动发音
                         </label>
+                        {classic && (
+                            <label className={styles.audioOption}>
+                                <input
+                                    type="checkbox"
+                                    checked={musicEnabled}
+                                    onChange={(event) => changeMusicEnabled(event.target.checked)}
+                                />
+                                战斗音乐
+                            </label>
+                        )}
+                        {playing && classic && musicEnabled && musicBlocked && (
+                            <button type="button" className={styles.exit} onClick={playIntro}>
+                                播放入场音乐
+                            </button>
+                        )}
                         {playing && (
                             <button type="button" className={styles.exit} onClick={onExit}>
                                 结束远征

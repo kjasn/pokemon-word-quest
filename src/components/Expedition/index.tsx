@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import type { Expedition, ExpeditionAction } from "../../game/expedition";
 import ExpeditionLayout from "./ExpeditionLayout";
-import { useWordSpeech } from "./useWordSpeech";
 
 export interface ExpeditionScreenProps {
     game: Expedition;
@@ -14,8 +13,7 @@ export interface ExpeditionScreenProps {
 }
 
 export default function ExpeditionScreen(props: ExpeditionScreenProps) {
-    const { dispatch, autoPronounce, game: { phase, round } } = props;
-    const { pronounce, speechError } = useWordSpeech(round.word.name, autoPronounce);
+    const { dispatch, game: { phase } } = props;
 
     useEffect(() => {
         function onKeyDown(event: KeyboardEvent) {
@@ -35,5 +33,5 @@ export default function ExpeditionScreen(props: ExpeditionScreenProps) {
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [dispatch, phase]);
 
-    return <ExpeditionLayout {...props} onPronounce={pronounce} speechError={speechError} />;
+    return <ExpeditionLayout {...props} />;
 }
