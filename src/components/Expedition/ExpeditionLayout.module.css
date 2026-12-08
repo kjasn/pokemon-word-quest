@@ -108,6 +108,10 @@
     background: var(--encounter-paper);
 }
 
+.classic.screen { padding-top: clamp(0.6rem, 2.2vw, 1.2rem); }
+.classic .encounter { padding: clamp(0.3rem, 1.2vw, 0.6rem) clamp(0.3rem, 1.2vw, 0.6rem) 0.6rem; }
+.classic .feedback { margin-bottom: 0.2rem; }
+
 .hint, .primary {
     min-height: 2.75rem;
     padding: 0.4rem 0.7rem;
@@ -124,6 +128,15 @@
 }
 
 .hint span { color: var(--encounter-muted); white-space: nowrap; }
+.hint .hintCount {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.1rem;
+    padding-inline: 0.24rem;
+    border-radius: 0.2rem;
+    background: var(--encounter-slot);
+    font-variant-numeric: tabular-nums;
+}
 .hint:not(:disabled):hover { background: var(--encounter-key); }
 .hint:disabled { opacity: 0.65; cursor: default; }
 .primary { background: var(--encounter-accent); color: var(--encounter-accent-text); }

@@ -111,6 +111,53 @@
     font: 500 0.7rem/1.1 system-ui, sans-serif;
 }
 
+.word[data-compact] .spelling { margin-top: 0.35rem; }
+.word[data-compact] .clue { font-size: clamp(0.95rem, 3.3vw, 1.12rem); }
+.word[data-compact] .letters { gap: clamp(0.2rem, 0.95vw, 0.45rem); }
+.word[data-compact] .letter {
+    width: clamp(1.35rem, 5.2vw, 2.45rem);
+    height: clamp(2.2rem, 6.5vw, 3rem);
+    background: color-mix(in srgb, var(--encounter-slot) 87%, transparent);
+    font-size: clamp(1.28rem, 4.7vw, 2.05rem);
+}
+.word[data-compact] .answer {
+    min-height: clamp(2.2rem, 6.5vw, 3rem);
+    font-size: clamp(1.5rem, 5.8vw, 2.6rem);
+}
+.commands {
+    display: grid;
+    grid-auto-flow: column;
+    gap: 0.15rem;
+    padding: 0.16rem;
+    border: 1px solid var(--battle-line, var(--encounter-line));
+    border-radius: 0.45rem;
+    background: var(--encounter-slot);
+    box-shadow: 0 2px color-mix(in srgb, var(--encounter-ink) 18%, transparent);
+}
+
+.commands button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.3rem;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--encounter-line);
+    border-radius: 0.27rem;
+    background: var(--encounter-paper);
+    font-size: 0.8rem;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.commands button:not(:disabled):hover { background: var(--encounter-key); }
+.commands button:focus-visible { outline-offset: -3px; }
+.commands .speaker { width: 0.9rem; height: 0.9rem; }
+
+@media (max-width: 32rem) {
+    .commands { grid-auto-flow: row; }
+}
+
 @media (pointer: coarse) {
     .keyHint { display: none; }
 }

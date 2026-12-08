@@ -5,7 +5,35 @@ import styles from "./ClassicBattle.module.css";
 
 const UNOWN_SPRITE = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/emerald/201-question.png";
 
-export default function ClassicBattle({ game, children }: { game: Expedition; children: ReactNode }) {
+function BattleHealth({ label, value, max, showValue = false }: { label: string; value: number; max: number; showValue?: boolean }) {
+    return (
+        <div
+            className={styles.hp}
+            role="meter"
+            aria-label={label}
+            aria-valuemin={0}
+            aria-valuemax={max}
+            aria-valuenow={value}
+            aria-valuetext={showValue ? undefined : value ? "可战斗" : "已倒下"}
+        >
+            <span aria-hidden="true">HP</span>
+            <span className={styles.hpTrack} aria-hidden="true">
+                <span
+                    className={styles.hpFill}
+                    data-weak={(value > 0 && value * 3 <= max) || undefined}
+                    style={{ width: `${value / max * 100}%` }}
+                />
+            </span>
+            {showValue && <span aria-hidden="true">{value}/{max}</span>}
+        </div>
+    );
+}
+
+export default function ClassicBattle({ game, actions, children }: {
+    game: Expedition;
+    actions: ReactNode;
+    children: ReactNode;
+}) {
     const { round, team, remaining, lastMiss, hints } = game;
     const { remaining: enemyHP, max: maxHP } = getRoundHealth(round);
     const word = round.word.name;
@@ -37,60 +65,53 @@ export default function ClassicBattle({ game, children }: { game: Expedition; ch
 
     return (
         <div className={styles.arena}>
-            <div className={styles.enemy}>
-                <div className={styles.enemyStatus}>
-                    <p className={styles.enemyName}>野生未知图腾</p>
-                    <div className={styles.hp} role="meter" aria-label="对手血量" aria-valuemin={0} aria-valuemax={maxHP} aria-valuenow={enemyHP}>
-                        <span className={styles.hpLabel} aria-hidden="true">HP</span>
-                        <span className={styles.hpTrack} aria-hidden="true">
-                            <span
-                                className={styles.hpFill}
-                                data-weak={(enemyHP > 0 && enemyHP * 3 <= maxHP) || undefined}
-                                style={{ width: `${enemyHP / maxHP * 100}%` }}
-                            />
-                        </span>
-                        <span className={styles.hpValue} aria-hidden="true">{enemyHP}/{maxHP}</span>
-                    </div>
+            <div className={styles.opponentArea}>
+                <div key={word} className={styles.enemyStatus}>
+                    <p className={styles.combatantName}>野生未知图腾</p>
+                    <BattleHealth label="对手血量" value={enemyHP} max={maxHP} showValue />
                 </div>
-                <div className={`${styles.platform} ${styles.enemyPlatform}`} aria-hidden="true">
-                    <div key={word} className={styles.enemyEntrance}>
+                <div className={styles.wordStage}>
+                    <div key={word} className={styles.enemyEntrance} aria-hidden="true">
                         <div className={styles.enemySprite} data-defeated={enemyHP === 0 || undefined}>
-                            <div className={styles.enemyImpact} ref={target}>
+                            <div ref={target}>
                                 {enemyImageUnavailable ? (
                                     <span className={styles.enemyFallback}>?</span>
                                 ) : (
-                                    <img src={UNOWN_SPRITE} alt="" width={64} height={64} onError={() => setEnemyImageUnavailable(true)} referrerPolicy="no-referrer" />
+                                    <img src={UNOWN_SPRITE} alt="" width={64} height={64} data-pixelated onError={() => setEnemyImageUnavailable(true)} referrerPolicy="no-referrer" />
                                 )}
                             </div>
                         </div>
                     </div>
+                    <div className={styles.wordPanel}>{children}</div>
                 </div>
             </div>
 
-            <div className={styles.wordPanel}>{children}</div>
-
-            <div className={styles.player}>
-                <div className={`${styles.platform} ${styles.playerPlatform}`} aria-hidden="true">
-                    {[fainted, active].map((pokemon) => pokemon && (
-                        <div className={styles.playerSprite} data-fainted={pokemon === fainted || undefined} data-swap={!!fainted || undefined} key={pokemon.id}>
-                            <PokemonSprite pokemon={pokemon} size={112} back />
-                        </div>
-                    ))}
-                </div>
-                <div className={styles.playerStatus}>
-                    <p className={styles.playerName}>{active?.name ?? "全队失去战斗能力"}</p>
-                    <ul className={styles.party} role="list" aria-label={`宝可梦队伍，${remaining} / ${team.length} 还能战斗`}>
-                        {team.map((pokemon, index) => (
-                            <li
-                                className={styles.ball}
-                                data-fainted={index < firstReady || undefined}
-                                data-active={index === firstReady || undefined}
-                                aria-label={`${pokemon.name}，${index < firstReady ? "失去战斗能力" : index === firstReady ? "正在战斗" : "可出战"}`}
-                                key={pokemon.id}
-                            />
+            <div className={styles.lowerDeck}>
+                <div key={`player-${word}`} className={styles.player}>
+                    <div className={styles.playerPlatform} aria-hidden="true">
+                        {[fainted, active].map((pokemon) => pokemon && (
+                            <div className={styles.playerSprite} data-fainted={pokemon === fainted || undefined} data-swap={!!fainted || undefined} key={pokemon.id}>
+                                <PokemonSprite pokemon={pokemon} size={112} back />
+                            </div>
                         ))}
-                    </ul>
+                    </div>
+                    <div className={styles.playerStatus}>
+                        <p className={styles.combatantName}>{active?.name ?? "全队失去战斗能力"}</p>
+                        <BattleHealth label="我方血条" value={active ? 1 : 0} max={1} />
+                        <ul className={styles.party} role="list" aria-label={`宝可梦队伍，${remaining} / ${team.length} 还能战斗`}>
+                            {team.map((pokemon, index) => (
+                                <li
+                                    className={styles.ball}
+                                    data-fainted={index < firstReady || undefined}
+                                    data-active={index === firstReady || undefined}
+                                    aria-label={`${pokemon.name}，${index < firstReady ? "失去战斗能力" : index === firstReady ? "正在战斗" : "可出战"}`}
+                                    key={pokemon.id}
+                                />
+                            ))}
+                        </ul>
+                    </div>
                 </div>
+                {actions}
             </div>
         </div>
     );
