@@ -4,6 +4,7 @@ import Chips from "../Chips";
 import Keyboard from "../Keyboard";
 import WordCard, { WordActions } from "../Word";
 import type { ExpeditionScreenProps } from ".";
+import { rollBattleVisuals } from "./battleMedia";
 import ClassicBattle from "./ClassicBattle";
 import styles from "./ExpeditionLayout.module.css";
 
@@ -37,8 +38,12 @@ export default function ExpeditionLayout({
 }: ExpeditionLayoutProps) {
     const [view, setView] = useState(readView);
     const classic = view === "Classic";
-    const { phase, cleared, remaining, team, lastMiss } = game;
+    const { phase, cleared, remaining, team, lastMiss, round } = game;
     const playing = phase === "playing";
+    const word = round.word.name;
+    const [media, setMedia] = useState(() => rollBattleVisuals(word));
+    if (media.word !== word) setMedia(rollBattleVisuals(word, media));
+
     const atCenter = isAtCenter(game);
     const roundNumber = cleared + (playing || phase === "lost" ? 1 : 0);
     const title = useRef<HTMLHeadingElement>(null);
@@ -146,7 +151,7 @@ export default function ExpeditionLayout({
 
                 <div className={styles.encounter}>
                     {classic ? (
-                        <ClassicBattle game={game} actions={actions}>
+                        <ClassicBattle game={game} backdrop={media.backdrop} actions={actions}>
                             {wordCard}
                         </ClassicBattle>
                     ) : (

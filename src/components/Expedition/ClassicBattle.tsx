@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { getRoundHealth, type Expedition } from "../../game/expedition";
 import PokemonSprite from "../PokemonSprite";
+import { DEFAULT_OPPONENT, OPPONENTS } from "./battleMedia";
 import styles from "./ClassicBattle.module.css";
-
-const UNOWN_SPRITE = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/emerald/201-question.png";
 
 function BattleHealth({ label, value, max, showValue = false }: { label: string; value: number; max: number; showValue?: boolean }) {
     return (
@@ -29,8 +28,9 @@ function BattleHealth({ label, value, max, showValue = false }: { label: string;
     );
 }
 
-export default function ClassicBattle({ game, actions, children }: {
+export default function ClassicBattle({ game, backdrop, actions, children }: {
     game: Expedition;
+    backdrop: string;
     actions: ReactNode;
     children: ReactNode;
 }) {
@@ -41,6 +41,7 @@ export default function ClassicBattle({ game, actions, children }: {
     const active = team[firstReady];
     const fainted = lastMiss ? team[firstReady - 1] : undefined;
     const [enemyImageUnavailable, setEnemyImageUnavailable] = useState(false);
+    const opponent = OPPONENTS[enemyImageUnavailable ? "mark" : DEFAULT_OPPONENT];
     const target = useRef<HTMLDivElement>(null);
     const previous = useRef({ word, enemyHP, hints });
 
@@ -65,20 +66,25 @@ export default function ClassicBattle({ game, actions, children }: {
 
     return (
         <div className={styles.arena}>
+            <div className={styles.field} style={{ backgroundImage: `url("${backdrop}")` }} aria-hidden="true" />
             <div className={styles.opponentArea}>
                 <div key={word} className={styles.enemyStatus}>
-                    <p className={styles.combatantName}>野生未知图腾</p>
+                    <p className={styles.combatantName}>{opponent.name}</p>
                     <BattleHealth label="对手血量" value={enemyHP} max={maxHP} showValue />
                 </div>
                 <div className={styles.wordStage}>
                     <div key={word} className={styles.enemyEntrance} aria-hidden="true">
                         <div className={styles.enemySprite} data-defeated={enemyHP === 0 || undefined}>
                             <div ref={target}>
-                                {enemyImageUnavailable ? (
-                                    <span className={styles.enemyFallback}>?</span>
-                                ) : (
-                                    <img src={UNOWN_SPRITE} alt="" width={64} height={64} data-pixelated onError={() => setEnemyImageUnavailable(true)} referrerPolicy="no-referrer" />
-                                )}
+                                <img
+                                    src={opponent.image}
+                                    alt=""
+                                    width={96}
+                                    height={96}
+                                    data-pixelated={opponent.pixelated || undefined}
+                                    onError={opponent.pixelated ? () => setEnemyImageUnavailable(true) : undefined}
+                                    referrerPolicy="no-referrer"
+                                />
                             </div>
                         </div>
                     </div>
