@@ -1,0 +1,209 @@
+.arena {
+    --field-sky: #ccded3;
+    --field-distant: #b4c8a1;
+    --field-near: #d5d6a6;
+    --field-patch: #64825030;
+    --field-grain: #f2ead23d;
+    --platform-edge: #98a772;
+    --platform-fill: #c2c88d;
+    --platform-shadow: #73845463;
+    --battle-paper: #fafbf0;
+    --battle-line: #8c9c7c;
+    --hp-track: #d8dfcb;
+    --hp-fill: #367750;
+    --hp-weak: #a16332;
+    --ball-top: #b64f45;
+    --ball-bottom: #f6edd6;
+    --ball-line: #4a5146;
+    --enemy-size: clamp(3.95rem, 15vw, 6rem);
+    --player-size: clamp(4.75rem, 17vw, 7.6rem);
+
+    display: grid;
+    position: relative;
+    gap: clamp(0.28rem, 1.4vw, 0.65rem);
+    min-width: 0;
+    overflow: clip;
+    padding: clamp(0.4rem, 2vw, 0.95rem) clamp(0.45rem, 2.8vw, 1.25rem);
+    border: 1px solid var(--battle-line);
+    border-radius: 0.72rem;
+    background:
+        radial-gradient(ellipse at 9% 34%, var(--field-patch) 0 14%, transparent 14.4%),
+        radial-gradient(ellipse at 95% 72%, var(--field-patch) 0 16%, transparent 16.4%),
+        radial-gradient(ellipse at 38% 106%, var(--field-grain) 0 28%, transparent 28.4%),
+        linear-gradient(to bottom, var(--field-sky) 0 18%, var(--field-distant) 18% 39%, var(--field-near) 78%);
+}
+
+:global([data-theme="dark"]) .arena {
+    --field-sky: #263d40;
+    --field-distant: #344e43;
+    --field-near: #465544;
+    --field-patch: #87ae7e22;
+    --field-grain: #b8b88126;
+    --platform-edge: #667d61;
+    --platform-fill: #536951;
+    --platform-shadow: #152c2390;
+    --battle-paper: #273a33;
+    --battle-line: #738976;
+    --hp-track: #3a5145;
+    --hp-fill: #9ace93;
+    --hp-weak: #e2a269;
+    --ball-top: #e37a6c;
+    --ball-bottom: #f1ddbf;
+    --ball-line: #22372e;
+}
+
+.enemy, .player {
+    display: flex;
+    align-items: end;
+    gap: clamp(0.35rem, 2.5vw, 1rem);
+    min-width: 0;
+}
+
+.enemy { justify-content: flex-end; }
+.player { justify-content: flex-start; }
+
+.enemyStatus, .playerStatus {
+    align-self: center;
+    min-width: 0;
+    padding: 0.28rem 0.55rem;
+    border: 1px solid var(--battle-line);
+    border-radius: 0.45rem;
+    color: var(--encounter-ink);
+    background: var(--battle-paper);
+    text-align: left;
+}
+
+.enemyName, .playerName {
+    font-size: clamp(0.8rem, 2.4vw, 0.92rem);
+    line-height: 1.35;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.hp {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.28rem;
+    min-width: clamp(6.2rem, 28vw, 9.5rem);
+    margin-top: 0.18rem;
+    color: var(--encounter-muted);
+    font: 700 0.7rem/1.25 ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.hpTrack {
+    height: 0.55rem;
+    overflow: hidden;
+    border: 1px solid var(--battle-line);
+    border-radius: 1rem;
+    background: var(--hp-track);
+}
+
+.hpFill {
+    display: block;
+    height: 100%;
+    background: var(--hp-fill);
+    transition: width 160ms ease-out;
+}
+
+.hpFill[data-weak] { background: var(--hp-weak); }
+
+.platform {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    isolation: isolate;
+}
+
+.platform::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: 33%;
+    border: 1px solid var(--platform-edge);
+    border-radius: 50%;
+    background: var(--platform-fill);
+    box-shadow: 0 3px var(--platform-shadow);
+}
+
+.enemyPlatform { width: clamp(5.4rem, 22vw, 9.5rem); height: var(--enemy-size); }
+.playerPlatform { width: clamp(5.8rem, 22vw, 11rem); height: var(--player-size); }
+
+.enemyEntrance, .playerSprite {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inset: auto 0 0;
+}
+
+.enemyEntrance { animation: arrive-right 230ms ease-out both; }
+.enemySprite[data-defeated] { animation: defeated 230ms 110ms ease-in forwards; }
+.enemyImpact { display: grid; place-items: center; }
+.enemyImpact img, .enemyFallback {
+    width: var(--enemy-size);
+    height: var(--enemy-size);
+}
+
+.platform img { display: block; object-fit: contain; image-rendering: pixelated; }
+.enemyFallback {
+    display: grid;
+    place-items: center;
+    color: var(--encounter-ink);
+    text-shadow: 0 1px var(--battle-paper);
+    font: 800 clamp(2.1rem, 9vw, 3.4rem)/1 ui-monospace, monospace;
+}
+
+.playerSprite { animation: arrive-left 230ms ease-out both; }
+.playerSprite img { width: var(--player-size); height: var(--player-size); }
+.playerSprite[data-swap] { animation-delay: 140ms; }
+.playerSprite[data-fainted] { animation: fainted 170ms ease-in forwards; }
+
+.wordPanel {
+    position: relative;
+    width: min(100%, 32rem);
+    min-width: 0;
+    margin-inline: auto;
+    padding: clamp(0.45rem, 2vw, 0.9rem) clamp(0.35rem, 2vw, 0.8rem);
+    border: 1px solid var(--battle-line);
+    border-radius: 0.55rem;
+    background: var(--battle-paper);
+}
+
+.party {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.27rem;
+    margin: 0.3rem 0 0;
+    padding: 0 0 0.12rem;
+    list-style: none;
+}
+
+.ball {
+    width: 0.78rem;
+    height: 0.78rem;
+    border: 1px solid var(--ball-line);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at center, var(--ball-bottom) 0 1px, var(--ball-line) 1.25px 2px, transparent 2.2px),
+        linear-gradient(to bottom, var(--ball-top) 0 44%, var(--ball-line) 44% 57%, var(--ball-bottom) 57%);
+}
+
+.ball[data-active] { outline: 1px solid var(--encounter-accent); outline-offset: 1px; }
+.ball[data-fainted] { filter: grayscale(1); opacity: 0.5; }
+
+@keyframes arrive-right { from { opacity: 0; transform: translateX(1rem); } }
+@keyframes arrive-left { from { opacity: 0; transform: translateX(-1rem); } }
+@keyframes defeated { to { opacity: 0; transform: translateY(1.1rem) scaleY(0.86); } }
+@keyframes fainted {
+    25% { transform: translateX(-0.35rem); filter: brightness(1.6); }
+    to { opacity: 0; transform: translateY(0.85rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .enemyEntrance, .enemySprite[data-defeated], .playerSprite, .playerSprite[data-fainted] { animation: none; }
+    .enemySprite[data-defeated], .playerSprite[data-fainted] { opacity: 0; }
+    .hpFill { transition: none; }
+}

@@ -1,16 +1,11 @@
 [data-theme="dark"] {
     --bg-primary: #2d2b55; /* 暗紫色背景 */
     --text-primary: #e2e8f0; /* 亮色文字 */
-    --text-secondary: #a292e3; /* 浅紫色次要文字 */
-    --keyboard-bg: #4a4a7d; /* 耿鬼主体色键盘 */
-    --keyboard-text: #e2e8f0; /* 亮色键盘文字 */
-    --chip-shadow: rgba(142, 124, 195, 0.2); /* 紫色阴影 */
 
-    /* 可选的额外变量 */
-    --highlight: #8e7cc3; /* 亮紫色用于强调 */
-    --hover: #a292e3; /* 更亮的紫色用于悬停 */
-
-    /* 提示框颜色 */
-    --tooltip-bg: #383666; /* 深紫色背景 */
-    --tooltip-text: #e2e8f0; /* 保持与主文字相同的浅色 */
+    --route-paper: #252343;
+    --route-tile: #37355d;
+    --route-line: #746d9c;
+    --route-muted: #cac2e7;
+    --route-accent: #ffc4b6;
+    --route-accent-text: #3e2036;
 }

@@ -1,26 +1,16 @@
+import type { Pokemon } from "../../game/team";
+import PokemonSprite from "../PokemonSprite";
 import styles from "./index.module.css";
 
-interface ChipProps {
-    backgroundColor: string;
-    color: string;
-    name: string;
-    url: string;
-    disabled?: boolean;
-}
-
-export default function Chip({ backgroundColor, color, name, url, disabled }: ChipProps) {
-    const customStyles = {
-        backgroundColor: disabled ? "#444" : backgroundColor,
-        color: disabled ? "#999" : color,
-    };
-
+export default function Chip({ pokemon, fainted }: { pokemon: Pokemon; fainted: boolean }) {
     return (
-        <div
-            className={`${styles.chip} ${disabled ? styles.chipDisabled : ""}`}
-            style={customStyles}
+        <li
+            className={styles.chip}
+            data-fainted={fainted || undefined}
+            title={fainted ? `${pokemon.name}失去战斗能力` : pokemon.name}
         >
-            <img src={url} alt={name} className={styles.chipImage} />
-            <p className={styles.chipName}>{name}</p>
-        </div>
+            <PokemonSprite pokemon={pokemon} size={32} className={styles.chipImage} />
+            <span className={styles.srOnly}>{pokemon.name}{fainted ? "（失去战斗能力）" : ""}</span>
+        </li>
     );
 }
