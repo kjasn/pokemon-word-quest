@@ -7,20 +7,21 @@ function pickVoice(voices: SpeechSynthesisVoice[]) {
     return us.find(enhanced) ?? english.find(enhanced) ?? us[0] ?? english[0];
 }
 
-export function useWordSpeech(word: string, autoPronounce: boolean) {
+export function useWordSpeech(word: string, autoPronounce: boolean, delay: number, onSpeak: () => void) {
     const visitedWord = useRef<string | null>(null);
     const activeUtterance = useRef<SpeechSynthesisUtterance | null>(null);
     const [failure, setFailure] = useState<{ word: string; message: string } | null>(null);
 
     const speak = useCallback((automatic: boolean) => {
         visitedWord.current = word;
+        onSpeak();
         const synth = window.speechSynthesis;
         const reportFailure = (message: string) => setFailure({ word, message });
         if (!synth || typeof SpeechSynthesisUtterance === "undefined") {
             reportFailure("当前浏览器不支持发音，仍可根据释义猜词。");
             return;
         }
-        const fallback = automatic ? "没能自动发音，请点「听发音」重试。" : "没能播放发音。可以重试，或根据释义继续。";
+        const fallback = automatic ? "没能自动发音，请点发音按钮重试。" : "没能播放发音。可以重试，或根据释义继续。";
         setFailure(null);
         activeUtterance.current = null;
         try {
@@ -37,7 +38,7 @@ export function useWordSpeech(word: string, autoPronounce: boolean) {
                 if (activeUtterance.current !== utterance) return;
                 activeUtterance.current = null;
                 if (error !== "canceled" && error !== "interrupted") {
-                    reportFailure(automatic && error === "not-allowed" ? "浏览器阻止了自动发音，请点「听发音」。" : fallback);
+                    reportFailure(automatic && error === "not-allowed" ? "浏览器阻止了自动发音，请点发音按钮。" : fallback);
                 }
             };
             activeUtterance.current = utterance;
@@ -46,7 +47,7 @@ export function useWordSpeech(word: string, autoPronounce: boolean) {
             activeUtterance.current = null;
             reportFailure(fallback);
         }
-    }, [word]);
+    }, [onSpeak, word]);
 
     const pronounce = useCallback(() => speak(false), [speak]);
 
@@ -83,9 +84,9 @@ export function useWordSpeech(word: string, autoPronounce: boolean) {
         // Let a discarded effect clean up before consuming this word's first playback.
         const timer = window.setTimeout(() => {
             if (visitedWord.current !== word) speak(true);
-        }, 0);
+        }, delay);
         return () => window.clearTimeout(timer);
-    }, [autoPronounce, speak, word]);
+    }, [autoPronounce, delay, speak, word]);
 
     return { pronounce, speechError: failure?.word === word ? failure.message : null };
 }
