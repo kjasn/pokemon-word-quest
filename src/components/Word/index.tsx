@@ -7,11 +7,11 @@ interface WordCardProps {
     game: Expedition;
     outcome?: string;
     outcomeRef?: Ref<HTMLHeadingElement>;
-    onPronounce: () => void;
+    compact?: boolean;
     children?: ReactNode;
 }
 
-export default function WordCard({ game, outcome, outcomeRef, onPronounce, children }: WordCardProps) {
+export default function WordCard({ game, outcome, outcomeRef, compact, children }: WordCardProps) {
     const { word, letters, shown } = game.round;
     const playing = game.phase === "playing";
     const current = playing && game.difficulty === "hard" ? nextHiddenIndex(game.round) : -1;
@@ -27,7 +27,7 @@ export default function WordCard({ game, outcome, outcomeRef, onPronounce, child
     ].filter(({ value }) => value);
 
     return (
-        <div className={styles.word}>
+        <div className={styles.word} data-compact={compact || undefined}>
             {playing ? (
                 <p className={styles.clue}>
                     {partOfSpeech}{" "}{cue?.text ?? definitions[0] ?? "暂无释义"}
@@ -68,19 +68,33 @@ export default function WordCard({ game, outcome, outcomeRef, onPronounce, child
                     )}
                 </>
             )}
-            <div className={styles.actions}>
-                <button
-                    type="button"
-                    className={styles.pronounce}
-                    title="按空格键或 Ctrl+J 听发音"
-                    aria-keyshortcuts="Space Control+J"
-                    onClick={onPronounce}
-                >
-                    <span className={styles.speaker} aria-hidden="true" /> 听发音
-                    <kbd className={styles.keyHint} aria-hidden="true">空格</kbd>
-                </button>
-                {children}
-            </div>
+            {children}
+        </div>
+    );
+}
+
+export function WordActions({ onPronounce, compact, children }: {
+    onPronounce: () => void;
+    compact?: boolean;
+    children?: ReactNode;
+}) {
+    return (
+        <div
+            className={compact ? styles.commands : styles.actions}
+            role={compact ? "group" : undefined}
+            aria-label={compact ? "战斗指令" : undefined}
+        >
+            <button
+                type="button"
+                className={styles.pronounce}
+                title="按空格键或 Ctrl+J 听发音"
+                aria-keyshortcuts="Space Control+J"
+                onClick={onPronounce}
+            >
+                <span className={styles.speaker} aria-hidden="true" /> {compact ? "发音" : "听发音"}
+                {!compact && <kbd className={styles.keyHint} aria-hidden="true">空格</kbd>}
+            </button>
+            {children}
         </div>
     );
 }

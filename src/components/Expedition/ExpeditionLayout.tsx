@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { DIFFICULTIES, isAtCenter, stagesUntilCenter } from "../../game/expedition";
 import Chips from "../Chips";
 import Keyboard from "../Keyboard";
-import WordCard from "../Word";
+import WordCard, { WordActions } from "../Word";
 import type { ExpeditionScreenProps } from ".";
 import ClassicBattle from "./ClassicBattle";
 import styles from "./ExpeditionLayout.module.css";
@@ -60,13 +60,28 @@ export default function ExpeditionLayout({
         }
     }
 
-    const wordCard = (
-        <WordCard game={game} outcome={playing ? undefined : outcome} outcomeRef={outcomeTitle} onPronounce={onPronounce}>
+    const actions = (
+        <WordActions onPronounce={onPronounce} compact={classic}>
             {playing && (
-                <button type="button" className={styles.hint} disabled={game.hints === 0} onClick={() => dispatch({ type: "hint" })}>
-                    图鉴求助 <span>剩 {game.hints} 次</span>
+                <button
+                    type="button"
+                    className={styles.hint}
+                    aria-label={classic ? `求助，剩 ${game.hints} 次` : undefined}
+                    disabled={game.hints === 0}
+                    onClick={() => dispatch({ type: "hint" })}
+                >
+                    {classic ? (
+                        <>求助 <span className={styles.hintCount} aria-hidden="true">{game.hints}</span></>
+                    ) : (
+                        <>图鉴求助 <span>剩 {game.hints} 次</span></>
+                    )}
                 </button>
             )}
+        </WordActions>
+    );
+    const wordCard = (
+        <WordCard game={game} outcome={playing ? undefined : outcome} outcomeRef={outcomeTitle} compact={classic}>
+            {!classic && actions}
         </WordCard>
     );
 
@@ -131,7 +146,7 @@ export default function ExpeditionLayout({
 
                 <div className={styles.encounter}>
                     {classic ? (
-                        <ClassicBattle game={game}>
+                        <ClassicBattle game={game} actions={actions}>
                             {wordCard}
                         </ClassicBattle>
                     ) : (
